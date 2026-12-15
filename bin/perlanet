@@ -98,6 +98,31 @@ A URL which will be associated with the resulting page and web feed. This will
 usually be the address where the web page will be published. This option is
 mandatory.
 
+=item self_link
+
+The public URL of the aggregated Atom feed. This optional setting overrides
+automatic URL generation. When C<feed.file> is a relative path, Perlanet
+resolves it against the site's HTTP or HTTPS C<url>. Include a trailing slash
+if the site is hosted in a directory. For example, C<feeds/atom.xml> under
+C<https://planet.example.com/community/> resolves to
+C<https://planet.example.com/community/feeds/atom.xml>.
+
+Set C<self_link> when the feed's public URL differs from the generated URL
+or when C<feed.file> is an absolute filesystem path. The following example
+assumes that the web server serves C</var/www/httpdocs> at
+C<https://planet.example.com/>.
+
+    url: https://planet.example.com/
+    self_link: https://planet.example.com/atom.xml
+    feed:
+      file: /var/www/httpdocs/atom.xml
+      format: Atom
+
+Perlanet omits the Atom self link when neither an explicit URL nor an
+inferred URL is available. Review any existing C<self_link> setting from
+older releases, since the setting now takes effect. C<url> continues to
+identify the planet and supply its HTML alternate link.
+
 =item author
 
 The name and email address of the author of the aggregated content. This

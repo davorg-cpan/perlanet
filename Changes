@@ -1,4 +1,12 @@
-Unreleased
+2026-12-15  3.4.0 Dave Cross <dave@perlhacks.com>
+
+  * Use the public Atom feed URL for the self link. Derive it from a relative
+    output filename or set it explicitly with self_link. (GH #63)
+
+  * Existing self_link settings now take effect. If the setting points to the
+    homepage, update it to the public Atom feed URL or remove it to use
+    automatic derivation. Set self_link explicitly for absolute output paths
+    that need a self link.
 
   * Document the aggregation pipeline, extension points, and local testing
     for contributors and coding agents.

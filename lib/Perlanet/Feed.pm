@@ -58,6 +58,15 @@ has 'self_link' => (
   is => 'ro',
 );
 
+# Aggregation supplies the legacy RSS link separately. Direct callers can
+# still use self_link for either format.
+has '_rss_self_link' => (
+  is       => 'ro',
+  init_arg => 'rss_self_link',
+  lazy     => 1,
+  default  => sub { shift->self_link },
+);
+
 has 'modified' => (
   is => 'ro',
 );
@@ -135,7 +144,8 @@ sub as_xml {
     $feed->{atom}->author->email($self->email);
   }
   $feed->modified($self->modified);
-  $feed->self_link($self->self_link);
+  my $self_link = $format eq 'RSS' ? $self->_rss_self_link : $self->self_link;
+  $feed->self_link($self_link) if defined $self_link && length $self_link;
   $feed->id($self->id);
   $feed->add_entry($_->_entry) for $self->entries->@*;
   return $feed->as_xml;

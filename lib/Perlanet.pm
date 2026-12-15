@@ -21,7 +21,7 @@ use XML::Feed;
 
 use Perlanet::Types;
 
-our $VERSION = '3.3.5';
+our $VERSION = '3.4.0';
 
 with 'MooseX::Traits';
 
@@ -185,6 +185,11 @@ which feed posts will be fetched/shown.
 
 An arrayref of L<Perlanet::Feed> objects representing the feeds to
 collect data from.
+
+=item self_link
+
+The public URL of the aggregate Atom feed. When supplied, it takes
+precedence over the URL inferred by L<Perlanet::Trait::FeedFile>.
 
 =back
 
@@ -462,8 +467,11 @@ sub build_feed {
   my ($entries) = @_;
 
   my %feed_data = (
-    modified => DateTime->now,
-    feed     => $self->config->{url},
+    modified      => DateTime->now,
+    feed          => $self->config->{url},
+    id            => $self->url,
+    self_link     => scalar $self->_atom_self_link,
+    rss_self_link => $self->url,
   );
 
   for (qw[title description]) {
@@ -475,11 +483,6 @@ sub build_feed {
     $feed_data{email}  = $self->author->{email} if defined $self->author->{email};
   }
 
-  if (defined $self->url) {
-    $feed_data{self_link} = $self->url;
-    $feed_data{id}        = $self->url
-  }
-
   $feed_data{entries} = $entries;
 
   my $f = Perlanet::Feed->new(
@@ -488,6 +491,12 @@ sub build_feed {
 
   return $f;
 
+}
+
+sub _atom_self_link {
+  my $self = shift;
+  my $url = $self->self_link;
+  return defined $url && length $url ? $url : undef;
 }
 
 =head2 clean_html

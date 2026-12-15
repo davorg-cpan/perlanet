@@ -17,7 +17,7 @@ prove -l t
 The [live fetch test](t/07_page.t) contacts `https://blog.dave.org.uk/feed` using the base class. The rest of the suite can run offline. Feed fixtures are in [t/data/](t/data/) and the fixture configurations use URLs such as `file:data/davblog.xml`.
 
 ```sh
-prove -l t/{01*,02*,03*,04*,05*,06*,08*,09*,10*,11*,pod*}.t
+prove -l t/{01*,02*,03*,04*,05*,06*,08*,09*,10*,11*,12*,pod*}.t
 ```
 
 To exercise the actual CLI offline, copy the fixture configuration, feed data and template to a temporary working directory. This leaves the generated files available for inspection and avoids overwriting the tracked `t/atom.xml`.
@@ -67,6 +67,7 @@ The base [Perlanet](lib/Perlanet.pm) class supplies the pipeline, a no-op `rende
 | Requests or caching | Check both the base `fetch_feed` and the [Cache role](lib/Perlanet/Trait/Cache.pm). The role replaces the base fetch implementation even when no cache is configured, so the CLI relies on `fetch_feeds` for per-source error handling. The lazy user agent uses environment proxies and a 20-second timeout. `Simple` applies the configured `agent` string. |
 | HTML cleanup | [Scrubber](lib/Perlanet/Trait/Scrubber.pm) applies the markup rules, then [Tidy](lib/Perlanet/Trait/Tidy.pm) normalizes the markup with HTML::T5. `Simple` removes a particular empty Blogspot `div` after both roles finish. `PERLANET_DEBUG=1` emits warnings as the cleanup wrappers are entered, before their transformations run. |
 | Page or aggregate XML | [TemplateToolkit](lib/Perlanet/Trait/TemplateToolkit.pm) and [FeedFile](lib/Perlanet/Trait/FeedFile.pm) are `after render` hooks. Templates get the aggregate as `feed`, the normalized hash as `config`, and the aggregator object as deprecated `cfg`. `feed.file` can be set to an empty string to skip writing XML. Render errors propagate and file outputs are written independently. |
+| Atom self URL | The base class reads an explicit `self_link` through `_atom_self_link`. The FeedFile role wraps that method to infer the public URL for relative filenames. The aggregate carries the legacy RSS self URL separately so `as_xml` can use the link for the requested format. |
 | Subscription list | [OPML](lib/Perlanet/Trait/OPML.pm) wraps `fetch_feeds`, so it writes the list before selection and rendering. It uses successful sources, including those that later contribute no entries. The current implementation writes the source `feed` URL into both `xmlUrl` and `htmlUrl`. |
 
 ## Find the relevant tests
@@ -77,6 +78,7 @@ The base [Perlanet](lib/Perlanet.pm) class supplies the pipeline, a no-op `rende
 | Missing config and old source URL compatibility | [03_noconf.t](t/03_noconf.t), [10_rename_url.t](t/10_rename_url.t) |
 | Fetching, caching and OPML | [05_cache.t](t/05_cache.t), [07_page.t](t/07_page.t), [08_opml.t](t/08_opml.t) |
 | Date ordering, per-source limits and spam filtering | [06_youtube.t](t/06_youtube.t), [09_entries.t](t/09_entries.t), [11_spam.t](t/11_spam.t) |
+| Atom self URL and RSS link compatibility | [12_atom_self_link.t](t/12_atom_self_link.t) |
 | POD syntax and coverage of public methods | [pod.t](t/pod.t), [pod_coverage.t](t/pod_coverage.t) |
 
 ## Packaging

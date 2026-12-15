@@ -103,6 +103,26 @@ Upload (or symlink) those files to your web server and you're done!
 > perlanet /etc/myplanet/config.yml
 > ```
 
+### Set the public Atom feed URL
+
+Perlanet uses the site `url` and a relative `feed.file` to generate the Atom
+feed's `rel="self"` link. For a site hosted in a subdirectory, include the
+trailing slash in `url` so the feed URL resolves within that directory.
+
+Set `self_link` to the public feed URL if you write to an absolute filesystem
+path or publish the feed at a custom URL. Without an explicit URL, an
+absolute output path causes Perlanet to omit the Atom self link. For a web
+server that maps `/var/www/httpdocs/` to `https://planet.example.org/`, use
+these settings in your existing configuration.
+
+```yaml
+url: https://planet.example.org/
+self_link: https://planet.example.org/atom.xml
+feed:
+  file: /var/www/httpdocs/atom.xml
+  format: Atom
+```
+
 ### Keeping the site fresh with cron
 
 A planet site is most useful when it updates itself automatically. Add a cron

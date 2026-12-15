@@ -31,6 +31,7 @@ t/08_opml.t
 t/09_entries.t
 t/10_rename_url.t
 t/11_spam.t
+t/12_atom_self_link.t
 t/pod.t
 t/pod_coverage.t
 t/testrc

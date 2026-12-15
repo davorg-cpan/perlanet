@@ -11,6 +11,7 @@ my $build = Module::Build->new(
     'perl'                 => '5.34.0',
     'Encode'               => 0,
     'List::Util'           => 0,
+    'URI'                  => 0,
     'URI::Fetch'           => 0,
     'XML::Feed'            => '0.22',
     'Template'             => 0,
@@ -41,6 +42,7 @@ my $build = Module::Build->new(
     'MooseX::ConfigFromFile' => 0,
     'Alien::TidyHTML5'       => 0,
     'XML::OPML::SimpleGen'   => 0,
+    'XML::LibXML'           => 0,
     'Test::Warnings'         => 0,
   },
   build_recommends   => {
