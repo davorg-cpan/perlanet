@@ -180,6 +180,9 @@ installing, you can read it with:
 perldoc perlanet
 ```
 
+The [developer guide](CONTRIBUTING.md) covers the aggregation pipeline,
+extension points, and how to run the tests from a checkout.
+
 ## Getting Help / Reporting Bugs
 
 Found a bug or have a feature request? Please open an issue on the

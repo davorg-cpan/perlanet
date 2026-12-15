@@ -14,9 +14,12 @@ file
 
 =head1 SYNOPSIS
 
-   package MyPerlanet;
-   extends 'Perlanet';
-   with 'Perlanet::Traits::YAMLConfig';
+   {
+     package MyPerlanet;
+     use Moose;
+     extends 'Perlanet';
+     with 'Perlanet::Trait::YAMLConfig';
+   }
 
    my $perlanet = MyPerlanet->new_with_config(
      configfile => 'whatever.yml'

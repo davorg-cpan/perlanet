@@ -26,13 +26,11 @@ saved to disk in XML format.
 
 =head1 ATTRIBUTES
 
-=head2 feed_file
+=head2 feed
 
-The path to the file to save the feed to.
-
-=head2 feed_format
-
-The format of the XML to use - may be RSS or Atom
+A hash reference with C<file> for the output path and C<format> for the
+serialization format (C<Atom> or C<RSS>). The default is Atom in
+C<atom.xml>. An empty C<file> skips this output.
 
 =cut
 

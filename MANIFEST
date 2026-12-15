@@ -1,5 +1,7 @@
 bin/perlanet
+AGENTS.md
 Build.PL
+CONTRIBUTING.md
 examples/index.tt
 examples/perlanetrc
 lib/Perlanet.pm

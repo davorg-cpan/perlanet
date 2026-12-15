@@ -115,17 +115,14 @@ touch with you if they have any concerns about your use of their site.
 
 =item entries
 
-The maximum number of entries to include in the aggregated content. This option
-is mandatory.
+This option is accepted for compatibility. The current aggregation pipeline
+does not apply a limit to the total number of entries.
 
 =item entries_per_feed
 
-The C<entries> value above defines the total number of entries in the
-aggregated output feed. The <entries_per_feed> value defines the number of
-entries to take from each of your source feeds. For example, if this is
-set to 1 then there will only be one entry from each feed in your output.
-If this value is 0 (or missing) then all values from all source feeds are
-used.
+The maximum number of qualifying entries to take from each source feed.
+The default is 5. Set this to 0 to keep all qualifying entries from sources
+that do not specify their own C<max_entries>.
 
 =item entry_sort_order
 
@@ -152,13 +149,14 @@ you would use:
 
 The system can optionally create an OPML file containing details of the
 feeds which are being aggregated. This optional option controls whether or not
-this file is created. If it exists, it should be the name of the OPML file
-to be created. If an OPML file is being created, then the C<feeds> options
-(described below) will all require a C<web> sub-option.
+this file is created. Set it to the path of the OPML file to create. The
+current generator uses each successfully fetched source's feed URL for both
+C<xmlUrl> and C<htmlUrl>.
 
 =item page
 
-This mandatory option contains the details of the web page to be created.
+This option contains the details of the web page to be created. The default
+is to render C<index.tt> to C<index.html>.
 There are two sub-options - C<file> gives the name of the file to be created
 and C<template> gives the name of a Template Toolkit template which will be
 processed in order to create this file. See the section L<Output Template>
@@ -167,7 +165,9 @@ more information about the Template Toolkit.
 
 =item feed
 
-This mandatory option contains the details of the web feed to be created.
+This option contains the details of the web feed to be created. The default
+is to write Atom to C<atom.xml>. Set C<file> to an empty string to skip this
+output.
 There are two sub-options - C<file> gives the name of the file to be created
 and C<format> gives the format of the output (currently 'Atom' or 'RSS').
 
@@ -179,18 +179,13 @@ when they change.
 
 =item feeds
 
-This mandatory option gives details of the web feeds to be aggregated. Each
-item on the list has one mandatory sub-option and two optional sub-options.
-The mandatory sub-option is C<feed> which gives the URL of the feed. The
-optional sub-option C<title> gives a title to the feed which can be used
-to identify the entries that originate from this feed. The optional C<web>
-sub-option gives a web site URL associated with the feed (often the address
-of the web site that the feed comes from). This can be used to create a list
-of the aggregated sites. The C<web> sub-option becomes mandatory if you are
-creating an OPML file. You can also add a C<max_entries> option which will
-override the global C<entries_per_feed> setting. If this setting exists
-and is set to zero, then the output feed will contain all of the entries
-from this input feed.
+This list gives details of the web feeds to be aggregated. Each item requires
+a C<title>. Set it to an empty string to use the title from the fetched feed.
+The C<feed> field supplies the URL to fetch. Sources without a feed URL are
+skipped. The optional C<web> field gives a web site URL associated with the
+feed and can be used in templates. A source's C<max_entries> overrides
+C<entries_per_feed>. A value of 0 keeps all qualifying entries from that
+source.
 
 B<Note:> Until the release of version 3.0.0, the C<feed> sub-option was called
 C<url>. This name is still supported, but you will get a warning each time
@@ -239,21 +234,25 @@ excluded from the aggregated content.
 
 =head2 Output Template
 
-The web page is created from a Template Toolkit template. This template is
-passed two variables.
+The web page is created from a Template Toolkit template and receives these
+variables.
 
 =over 4
 
 =item feed
 
-This is the XML::Feed object which has been used to create the aggregated
-feed. See the L<XML::Feed> documentation for details of the data that is
-held in this object.
+The aggregated L<Perlanet::Feed> object. Its C<entries> accessor returns an
+array reference of L<Perlanet::Entry> objects.
+
+=item config
+
+The normalized configuration hash. It includes additional configuration
+keys used by templates and stores source feeds as L<Perlanet::Feed> objects.
 
 =item cfg
 
-This is the contents of the configuration file, converted to a (nested)
-Perl hash.
+The aggregator object. This variable is deprecated. Use C<config> to read
+configuration values.
 
 =back
 

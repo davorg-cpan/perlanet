@@ -26,13 +26,10 @@ Renders the aggregated set of feeds via a Template Toolkit template.
 
 =head1 ATTRIBUTES
 
-=head2 template_input
+=head2 page
 
-The Template Toolkit template to use as input
-
-=head2 template_output
-
-The path to save the resulting output to
+A hash reference with C<template> for the input and C<file> for the output.
+The defaults are C<index.tt> and C<index.html>.
 
 =head1 TEMPLATE TOOLKIT STASH
 
@@ -41,6 +38,14 @@ The following are exported into your template:
 =head2 feed
 
 A L<Perlanet::Feed> that represents the aggregation of all posts
+
+=head2 config
+
+The normalized configuration hash.
+
+=head2 cfg
+
+The aggregator object. This variable is deprecated.
 
 =cut
 

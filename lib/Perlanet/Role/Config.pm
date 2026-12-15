@@ -54,8 +54,8 @@ It exposes a method called C<get_config()> which gets the raw config data
 
 =item *
 
-It forces your trait to define a method called C<read_config()> which actually
-reads the config and returns it as a hash reference.
+C<get_config()> expects the consuming trait to provide C<read_config()>,
+which reads the config and returns it as a hash reference.
 
 =back
 

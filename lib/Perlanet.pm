@@ -172,8 +172,9 @@ file.
 
 =item ua
 
-An instance of L<LWP::UserAgent>. Defaults to a simple agent using C<<
-$config->{agent} >> as the user agent name, or C< Perlanet/$VERSION >.
+An instance of L<LWP::UserAgent>. The default agent string is
+C<Perlanet/$VERSION>. L<Perlanet::Simple> uses the configured C<agent>
+value when supplied.
 
 =item cutoff
 
@@ -224,11 +225,10 @@ sub fetch_feed {
 
 Called internally by L</run> and passed the list of feeds in L</feeds>.
 
-Attempt to download all given feeds, as specified in the C<feeds> attribute.
-Returns a list of L<Perlanet::Feed> objects, with the actual feed data
-loaded.
-
-NB: This method also modifies the contents of L</feeds>.
+Attempt to fetch and parse the supplied array reference of source
+L<Perlanet::Feed> objects. Returns an array reference of successful sources.
+Those source objects are updated in place with their parsed feeds and any
+missing titles.
 
 =cut
 
@@ -275,7 +275,8 @@ sub fetch_feeds {
 Called internally by L</run> and passed the list of feeds from
 L</fetch_feeds>.
 
-Returns a combined list of L<Perlanet::Entry> objects from all given feeds.
+Takes an array reference of source feeds and returns a combined array
+reference of L<Perlanet::Entry> objects.
 
 =cut
 
@@ -302,7 +303,8 @@ sub select_entries {
 Called by L</select_entries> and passed one of the feeds from
 L</fetch_feeds>.
 
-Returns a list of the required entries from that feed.
+Returns an array reference of the selected L<XML::Feed::Entry> objects from
+that feed.
 
 =cut
 
@@ -356,9 +358,9 @@ sub fixup_entry {
 
 =head2 is_spam_entry
 
-Called internally by L</select_entries>.
+Called internally by L</select_feed_entries>.
 Called for each entry in the feed to determine if it is spam.
-Takes a L<Perlanet::Entry> and returns true if the entry is spam.
+Takes an L<XML::Feed::Entry> and returns true if the entry is spam.
 If the entry is not spam, it returns false.
 If the C<spam_regex> attribute is not set, this method will
 return false for all entries.
@@ -389,10 +391,9 @@ sub is_spam_entry {
 Called internally by L</run> and passed the list of entries from
 L</select_entries>.
 
-Sort the given list of entries into created/modified order for aggregation,
-and filters them if necessary.
-
-Takes a list of L<Perlanet::Entry>s, and returns an ordered list.
+Takes an array reference of raw L<XML::Feed::Entry> objects or wrapped
+L<Perlanet::Entry> objects and returns a new array reference in descending
+date order. The C<entry_sort_order> setting chooses the preferred date.
 
 =cut
 
@@ -427,11 +428,12 @@ sub _sort_by_issued ($$) {
 
 =head2 cutoff_entries
 
-Called internally by L</run> and passed the list of entries from
+Called by L</select_feed_entries> and passed the entries from
 L</sort_entries>.
 
-Removes any entries that were published earlier than the cut-off
-date for this feed.
+Takes an array reference and returns an array reference containing entries
+whose C<issued> date, or C<modified> date when C<issued> is absent, is strictly
+later than the cutoff.
 
 =cut
 
@@ -448,10 +450,9 @@ sub cutoff_entries {
 
 =head2 build_feed
 
-Called internally by L</run> and passed the list of entries from
-L</sort_entries>.
+Called internally by L</run> and passed the entries from L</clean_entries>.
 
-Takes a list of L<Perlanet::Entry>s, and returns a L<Perlanet::Feed>
+Takes an array reference of L<Perlanet::Entry> objects and returns a L<Perlanet::Feed>
 that is the actual feed for the planet.
 
 =cut
@@ -507,8 +508,8 @@ sub clean_html {
 
 Clean all entries for the planet.
 
-Takes a list of entries, runs them through C<clean> and returns a list of
-cleaned entries.
+Takes an array reference of entries, updates their content and summary bodies
+in place using L</clean_html>, and returns an array reference to the entries.
 
 =cut
 

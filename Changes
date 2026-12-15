@@ -1,3 +1,11 @@
+Unreleased
+
+  * Document the aggregation pipeline, extension points, and local testing
+    for contributors and coding agents.
+
+  * Correct the CLI and module POD for entry limits, template variables,
+    and OPML output.
+
 2026-08-24  3.3.5 Dave Cross <dave@perlhacks.com>
 
   * Change URI in test to avoid redirection which was causing test failures on Perl 5.42.3+
